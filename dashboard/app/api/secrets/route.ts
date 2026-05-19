@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { execFileSync, execSync } from 'child_process'
+import { requireLocal } from '@/lib/require-local'
 
 const BUILTIN_SECRETS = [
   { name: 'CLAUDE_CODE_OAUTH_TOKEN', group: 'Core', description: 'Claude Code OAuth token (set via Authenticate button)', either: 'auth' },
@@ -67,7 +68,10 @@ function listSecrets(): string[] {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const blocked = requireLocal(request)
+  if (blocked) return blocked
+
   if (!ghAvailable()) {
     return NextResponse.json({
       error: 'GitHub CLI not authenticated. Run: gh auth login',
@@ -94,6 +98,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const blocked = requireLocal(request)
+  if (blocked) return blocked
+
   if (!ghAvailable()) {
     return NextResponse.json({ error: 'GitHub CLI not authenticated' }, { status: 503 })
   }
@@ -122,6 +129,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const blocked = requireLocal(request)
+  if (blocked) return blocked
+
   if (!ghAvailable()) {
     return NextResponse.json({ error: 'GitHub CLI not authenticated' }, { status: 503 })
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { execFileSync } from 'child_process'
 import { resolve } from 'path'
+import { requireLocal } from '@/lib/require-local'
 
 const REPO_ROOT = resolve(process.cwd(), '..')
 
@@ -8,6 +9,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ name: string }> },
 ) {
+  const blocked = requireLocal(request)
+  if (blocked) return blocked
+
   try {
     const { name } = await params
 
